@@ -611,6 +611,7 @@ const STAT={
   aLife:['assume','お金と暮らしの見直しの数字はゲーム上の目安です。預け先の平均利回り(預金1.25%、債券2%、半々のファンド3.5%、株式インデックス5%、不動産ファンド3.5%、自分で売買3%)と値動きの大きさ、冠婚葬祭費(年15万・7.5万・1万円)、保険料(年20万円で病院代の自己負担が3割に、70歳前に亡くなると保険金約2,000万円)、食生活(費用と病気のなりやすさ0.85〜1.15倍)、旅行や講座などの費用と効果はすべて仮定です。'],
   aLife2:['assume','飛行学校のあとの航空会社(日本航空・全日本空輸・トキエア)、職業訓練のあとの勤め先、海外の会社は実在の名前ですが、採用や年収は仮定です。起業がうまくいく確率(4割)、やってみたかった仕事になれる見込み(5〜20%)とその年収、車を売った値段(143万円)も仮定です。'],
   aWork:['assume','仕事の内容は、企業の主な事業(業種)と、業種ごとの代表的な職種から抽選しています。年収は賃金統計と企業規模・役職の仮定からの試算で、その企業の実際の給与ではありません。転職すると経験の評価と役職が少し下がります。'],
+  aSelf:['assume','独立・フリーランス・起業は、いまの年収をもとに、うまくいく見込み(独立6割・フリーランス5割強・起業4割)と年収の幅(独立0.6〜1.5倍、フリーランス0.5〜1.4倍、起業0.3〜2.2倍)を仮定しています。うまくいかないと2〜4年で会社勤めに戻ります。大学を出た人の就職先は、学部・学科の分野に合う業種の企業から選び、仕事の内容もその分野に合わせています(分野と業種の対応は仮定)。'],
   aAch:['assume','実績の中身はゲーム上の決まりです。'],
   aSport:['assume','県外の推薦先は、スポーツ推薦や特待で県外からも選手を受け入れている実在の私立の強豪校(大阪桐蔭、青森山田など)です。推薦の条件・合格しやすさ(県外は85%)は仮定です。スポーツ推薦は、運動や部活を重点にした年数・運動部・好きなこと・健康から出す「競技の力」で声がかかる仮定です。推薦先の学校は候補からの抽選で、実際の推薦枠を示すものではありません。高校は合格しやすさ90%、大学は50〜90%としています。'],
   snowex:['real','令和2年度の大雪では県内で死者21人、死傷者364人。屋根の雪下ろし中の事故が多くを占めました。']
@@ -1526,7 +1527,7 @@ function spendItems(L){
   if(!L.langPrep)add('lang','外国語の授業(移住の準備)',11.5,{k:2},'',L=>{L.langPrep=true;},['learn','free']);
   if(freeJob(L))add('hunt','転職先を探す',0,{},'',L=>{L.jobHunt=L.age+1;},['work','free']);
   if(L.home==='family'&&!L.ownHouse&&L.job&&!L.retired)add('leave','実家を出て暮らす',43.3,{j:3},'',L=>{L.home='rent';},['free']);
-  if(L.job&&!L.retired&&!L.job.self&&!L.bizAt)add('biz','起業を検討する',0,{},'',L=>{L.bizAt=L.age+1;},['work','free']);
+  if(L.job&&!L.retired&&!L.job.self&&!L.bizAt)add('biz','独立・フリーランス・起業を検討する',0,{},'',L=>{L.bizAt=L.age+1;},['work','free']);
   if(L.job&&!L.retired&&!L.dreamAt&&L.age<50)add('dream','やってみたかった仕事に挑戦',0,{},'',L=>{L.dreamAt=L.age+1;},['love','free']);
   if(L.edu!=='univ'&&!L.uniUntil&&L.age<55){
     [['night_h','夜間大学・人文学(4年)',231,4,1],['night_t','夜間大学・観光・ホテル・調理(4年)',231,4,1],['corr_h','通信制大学・人文学(5年ほど · 学費が安い · 修了は半分ほど)',43.3,5,0.5],['corr_t','通信制大学・観光・ホテル・調理(5年ほど · 学費が安い · 修了は半分ほど)',43.3,5,0.5]]
@@ -1584,7 +1585,7 @@ const SPEND_GROUPS=[
   ['bike','自転車','幸福 +3 · 乗って出かければ健康 ↑',['bike']],
   ['remit','両親への仕送り・医療費','人間関係 +5 · 両親の健康 ↑',['remit']],
   ['abroad','海外旅行','幸福 +3 · 知識 少し↑ · 一緒に行く人を選べます',['abP','abR','abF','abS']],
-  ['biz','起業を検討する','やってみたい仕事とかかるお金を検討します · 来年、自分の事業を始めるかを決めるカードが出てきます',['biz']],
+  ['biz','独立・フリーランス・起業を検討する','やってみたい働き方とかかるお金を検討します · 来年、独立・フリーランス・起業のどれかを始めるかを決めるカードが出てきます',['biz']],
   ['dream','やってみたかった仕事に挑戦','やってみたかった仕事を調べます · 来年、三つの仕事のうち一つに挑戦するカードが出てきます(ほとんどは狭き門です)',['dream']],
   ['uni','働きながら大学で学ぶ','学士号 · 収入↑',['night_h','night_t','corr_h','corr_t']],
   ['hobby','趣味・ペット','道具とレッスンで腕を上げるか、新しい趣味を探します · 趣味は三つまで · ペットは毎年 幸福・人間関係が少し↑ · 世話の費用がかかります',['hob0','hob1','hob2','hobbyN','pet']],
@@ -1602,7 +1603,7 @@ function moneyYear2(L,Q){
   if(L.job&&L.job.self&&L.job.size==='biz'){
     const b=L.biz||{};
     if(b.ok)L.job.salary=Math.max(200,Math.round(L.job.salary*(1.05+gauss()*0.15)));
-    else if(a>=b.closeAt){addLog(L,'自分の事業は軌道に乗らず、店をたたんだ。','work',true);turn(L,'事業をたたんだ');L.biz=null;const co=newCompany(L);L.job.self=false;addLog(L,`${co.name}に勤めはじめた。`,'work');}
+    else if(a>=b.closeAt){const msg=b.kind==='free'?'フリーランスの仕事が安定せず、会社勤めに戻ることにした。':b.kind==='indep'?'独立した事務所・店は軌道に乗らず、閉じることにした。':'自分の会社は軌道に乗らず、たたむことにした。';addLog(L,msg,'work',true);turn(L,b.kind==='free'?'フリーランスをやめた':'事業をたたんだ');L.biz=null;const co=newCompany(L);L.job.self=false;addLog(L,`${co.name}に勤めはじめた。`,'work');}
   }
   if(L.job&&L.job.self&&a>=70){retire(L);addLog(L,'長く続けた仕事を引退した。','work',true);}
   if(L.pilotUntil===a){L.pilotUntil=null;L.pilot=true;addLog(L,'飛行学校を修了し、操縦士の免許を取った。','learn',true);turn(L,'操縦士の免許を取得');
@@ -1614,10 +1615,7 @@ function moneyYear2(L,Q){
     if(T.length)Q.push(scene({title:`${a}歳 職業訓練のあと`,body:'職業訓練を終え、その分野の仕事の誘いが来ました。',stats:['aLife2'],opts:[
       ...T.map(t=>opt(`${t[0]}で働く`,L=>{L.job={...makeJob(t[1],L.loc.inPref,{name:t[0]}),rank:0};turn(L,`${t[0]}へ転職`);return {text:`${t[0]}で働きはじめた。`,hot:true};},['work'],`年収 約${yen(estWage(L,L.edu,t[1]))}`)),
       opt('いまの仕事を続ける',L=>({text:'いまの仕事を続けることにした。'}),['family'])]}));}}
-  if(L.bizAt===a){L.bizAt=null;if(L.job&&!L.retired){
-    Q.push(scene({title:`${a}歳 自分の事業`,body:'やってみたい仕事と、かかるお金を調べ終えました。自分の事業を始めますか。うまくいくかどうかは、始めてみないとわかりません。',stats:['aLife2'],opts:[
-      opt('事業を始める(準備に約300万円)',L=>{L.savings-=300;const ok=R()<0.4;L.biz={ok,closeAt:L.age+ri(2,4)};setOwnJob(L,'biz','自分の事業','自営業(自分の事業)',ok?ri(400,700):ri(100,200),{self:true});turn(L,'自分の事業を始めた');mark(L,1,'起業');fx(L,{j:4,h:-2});return {text:'会社をやめ、自分の事業を始めた。',hot:true};},['free','work'],'仕事をやめて始める'),
-      opt('今回は見送る',L=>({text:'起業は見送った。'}),['family','money'])]}));}}
+  if(L.bizAt===a){L.bizAt=null;if(L.job&&!L.retired&&!L.job.self)Q.push(selfScene(L,false));}
   if(L.dreamAt===a){L.dreamAt=null;
     const d=DREAMS.slice().sort(()=>R()-.5).slice(0,3);
     Q.push(scene({title:`${a}歳 やってみたかった仕事`,body:'やってみたかった仕事を調べました。三つのうち一つに挑戦できます。ほとんどは狭き門です。',stats:['aLife2'],opts:[
@@ -1676,6 +1674,43 @@ function renderMoney(){
   el.querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>{const k=b.dataset.auto;if(m.auto[k])delete m.auto[k];else m.auto[k]=L.age;renderMoney();});
   el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.set.split(':');m[k]=v;MSG='暮らし方を変えました。';renderMoney();});
   $('m-close').onclick=closeMoney;
+}
+
+/* ---------- 独立・フリーランス・起業 ----------
+   うまくいく見込み(独立6割・フリーランス5割強・起業4割)と年収の幅はゲーム上の仮定 */
+function selfScene(L,fromTurn){
+  L.stats.add('aSelf');
+  const now=Math.max(250,Math.round(wageBase(L)/10)*10);const work=(L.job&&L.job.work)||'これまでの仕事';const role=work.split('・').pop();
+  const start=(kind,cost,okP,lo,hi,company,label,text)=>L=>{
+    L.savings-=cost;const ok=R()<okP;
+    const sal=ok?Math.round(now*(1+R()*(hi-1))):Math.round(now*lo*(0.6+R()*0.4));
+    L.biz={ok,closeAt:L.age+ri(2,4),kind};
+    setOwnJob(L,'biz',company,label,Math.max(100,sal),{self:true,work});L.unemp=false;
+    turn(L,text);mark(L,1,kind==='indep'?'独立':kind==='free'?'フリーランス':'起業');fx(L,{j:4,h:-2});
+    return {text:`${text}。1年目の年収は約${yen(Math.round(sal/10)*10)}(仮定)。`,hot:true};
+  };
+  return scene({title:`${L.age}歳 独立・フリーランス・起業`,body:`いまは${L.job?L.job.company:''}で${role}の仕事をしていて、年収は約${yen(now)}です。会社をやめて、自分の力で働く道を考えます。うまくいくかどうかは、始めてみないとわかりません。`,stats:['aSelf'],opts:[
+    opt(`独立する(${role}として自分の事務所・店を開く)`,start('indep',100,0.6,0.6,1.5,`自分の事務所・店(${role})`,`独立(${role})`,`${role}として独立した`),['free','work'],`準備に約100万円 / 年収 約${yen(Math.round(now*0.6/10)*10)}〜${yen(Math.round(now*1.5/10)*10)} / うまくいく見込み 6割`,1),
+    opt(`フリーランスになる(${role})`,start('free',20,0.55,0.5,1.4,'フリーランス',`フリーランス(${role})`,`フリーランスの${role}になった`),['free','love'],`準備に約20万円 / 年収 約${yen(Math.round(now*0.5/10)*10)}〜${yen(Math.round(now*1.4/10)*10)} / うまくいく見込み 5割強`,1),
+    opt('起業する(新しい事業を始める)',start('biz',300,0.4,0.3,2.2,'自分の会社','起業(自分の会社)','自分の会社を起こした'),['work','free'],`準備に約300万円 / 年収 約${yen(Math.round(now*0.3/10)*10)}〜${yen(Math.round(now*2.2/10)*10)} / うまくいく見込み 4割`,0.8),
+    opt(fromTurn?'やっぱり会社で続ける':'今回は見送る',()=>fromTurn?{next:[transferScene(L)]}:{text:'今回は見送った。'},['family','money'],'',1.2)
+  ]});
+}
+/* ---------- 大学の学部・学科に沿った就職先 ---------- */
+const FIELD_IND={hum:['新聞社','広告・デザイン','小売','地元企業','銀行'],edu:['保育園','地元企業','小売'],law:['銀行','保険会社','金融グループ'],econ:['銀行','保険会社','金融グループ','商社','専門商社','小売','卸売'],
+  sci:['製造業(電機)','食品メーカー','米菓メーカー','製造業(機械・部品)','IT企業','製紙会社'],eng:['製造業(機械・部品)','製造業(電機)','自動車メーカー','建設会社','電力会社','IT企業','通信会社','製紙会社'],
+  agri:['食品メーカー','米菓メーカー','酒蔵','ワイナリー'],sport:['アウトドア用品メーカー','小売'],intl:['商社','専門商社','航空会社','IT企業','銀行'],soc:['小売','バス会社','介護施設','地元企業','新聞社'],
+  art:['広告・デザイン','ゲーム会社','新聞社','アウトドア用品メーカー'],med:['製造業(電機)','食品メーカー'],dent:['製造業(電機)'],nurse:['介護施設','保育園'],pharm:['食品メーカー','製造業(電機)']};
+const FIELD_KW={hum:['記者','企画','事務','営業','店舗運営'],edu:['保育士','事務'],law:['融資','損害調査','事務','一般行政'],econ:['営業','企画','融資','仕入れ','貿易事務'],
+  sci:['品質管理','商品開発','設計・開発','生産技術','システム開発'],eng:['設計','設計・開発','生産技術','施工管理','設備の保守','システム開発','ネットワーク運用'],
+  agri:['品質管理','商品開発','酒造り(蔵人)','ぶどう栽培・醸造'],sport:['商品企画','販売','店舗運営'],intl:['貿易事務','営業','客室乗務員・地上職'],soc:['一般行政','店舗運営','運行管理','介護職','記者'],
+  art:['デザイナー','ゲーム開発','商品企画','記者'],med:['品質管理'],dent:['設計・開発'],nurse:['介護職','保育士'],pharm:['品質管理','商品開発']};
+function pickWorkFor(name,field){const ind=indOf(name);const r=IND_ROLES[ind]||IND_ROLES['その他'];const kw=FIELD_KW[field]||[];const m=r.filter(x=>kw.includes(x));return `${ind}・${m.length?pick(m):pick(r)}`;}
+function fieldCo(L,size,inPref,o,fallback){
+  const want=FIELD_IND[L.field];if(!want)return fallback;
+  for(let i=0;i<40;i++){const c=pickCompany(L,size,inPref,o);if(want.includes(indOf(c.name)))return c;}
+  if(inPref&&o&&o.home){for(let i=0;i<40;i++){const c=pickCompany(L,size,true,{});if(want.includes(indOf(c.name)))return {...c,near:true};}}
+  return fallback;
 }
 
 function judgeUni(L,u,p){
@@ -1875,7 +1910,7 @@ function jobChangeScene(L){
 function jobLine(L){return `${L.job.company}(${L.job.work}・${jobPlace(L)})、年収は約${yen(Math.round(wageBase(L)/10)*10)}の見込み`;}
 
 function makeJob(size,inPref,co){const work=co.work||pickWork(co.name);return {size,inPref,company:co.name,work,place:co.place||null,label:`${co.name}(${work.split('・').pop()})`};}
-function coNote(co,L,edu,size){return `${co.generic?'業種の例 / ':size==='p'?'実在の機関 / ':co.near?`実在の企業(${co.place}) / `:'実在の企業 / '}初年度 年収 約${yen(estWage(L,edu,size))}`;}
+function coNote(co,L,edu,size){return `${co.work?co.work+' / ':''}${co.generic?'業種の例 / ':size==='p'?'実在の機関 / ':co.near?`実在の企業(${co.place}) / `:'実在の企業 / '}初年度 年収 約${yen(estWage(L,edu,size))}`;}
 function pre18(L,inPref){const size=R()<(inPref?0.3:0.4)?'l':'s';return {size,co:pickCompany(L,size,inPref,{hs:true,city:MUNI[L.birth].city,home:inPref&&size==='s'})};}
 function job18Opt(L,inPref,label,v,w){const pr=pre18(L,inPref);return opt(`${label}: ${pr.co.name}`,L=>startJob18(L,inPref,pr),v,coNote(pr.co,L,'hs',pr.size),w);}
 function startJob18(L,inPref,pr){
@@ -1906,17 +1941,21 @@ function gradScene(L){
     turn(L,`${kind}を卒業し、${co.name}に就職`);
     return {text:`${kind}を卒業し、${co.name}に就職した。初年度の年収は約${yen(estWage(L,L.edu,size))}(額面)。`,hot:true};
   };
-  const cHome=pickCompany(L,'s',true,{city:home.city,home:true}),cInL=pickCompany(L,'l',true,{city:home.city}),cP=pickCompany(L,'p',true,{city:home.city}),cOutL=pickCompany(L,'l',false),cOutS=pickCompany(L,'s',false);
-  const cX=abroadOK(L,'job')?pickCompany(L,'x',false):null;
+  let cHome=pickCompany(L,'s',true,{city:home.city,home:true}),cInL=pickCompany(L,'l',true,{city:home.city}),cP=pickCompany(L,'p',true,{city:home.city}),cOutL=pickCompany(L,'l',false),cOutS=pickCompany(L,'s',false);
+  let cX=abroadOK(L,'job')?pickCompany(L,'x',false):null;
+  if(L.edu==='univ'&&L.field&&FIELD_IND[L.field]){cHome=fieldCo(L,'s',true,{city:home.city,home:true},cHome);cInL=fieldCo(L,'l',true,{city:home.city},cInL);cOutL=fieldCo(L,'l',false,{},cOutL);cOutS=fieldCo(L,'s',false,{},cOutS);if(cX)cX=fieldCo(L,'x',false,{},cX);}
+  [cHome,cInL,cP,cOutL,cOutS,cX].forEach(c=>{if(c&&!c.work)c.work=L.edu==='univ'&&L.field?pickWorkFor(c.name,L.field):pickWork(c.name);});
   return scene({title:`${kind}を卒業 就職先を選ぶ`,body:`${s.type==='univ'?s.name:'専門学校'}を卒業します。どこで働きますか。年収は賃金の統計をもとにした初年度の試算(額面)で、その企業の実際の給与ではありません。`,stats:['wage','aWage','aCompany','migr'],opts:[
     opt(`ふるさと(${home.city})で働く: ${cHome.name}`,mk('s',true,true,cHome),['family','local'],coNote(cHome,L,L.edu,'s'),1),
     opt(`県内の大きな会社: ${cInL.name}`,mk('l',true,false,cInL),['work','money'],coNote(cInL,L,L.edu,'l'),0.9),
     opt(`県内の役所: ${cP.name}`,mk('p',true,false,cP),['money','local'],coNote(cP,L,L.edu,'p'),0.6),
     opt(`県外の大きな会社: ${cOutL.name}(${cOutL.place})`,mk('l',false,false,cOutL),['work','free'],coNote(cOutL,L,L.edu,'l'),s.inPref?0.6:1.4),
-    opt(`県外の中小企業: ${cOutS.name}`,mk('s',false,false,cOutS),['free','love'],coNote({generic:true},L,L.edu,'s'),s.inPref?0.3:0.8),
-    ...(L.field==='med'&&!/保健学科/.test(L.faculty||'')?[(()=>{const h=pick([['新潟大学医歯学総合病院','新潟市'],['新潟市民病院','新潟市'],['長岡赤十字病院','長岡市'],['新潟県立中央病院','上越市']]);return opt(`医師(研修医)として働く: ${h[0]}`,mk('doc',true,false,{name:h[0],place:h[1]}),['health','work'],`実在の病院 / 初年度 年収 約${yen(estWage(L,L.edu,'doc'))}`,2);})()]:[]),
-    ...(L.field==='nurse'?[(()=>{const h=pick([['新潟市民病院','新潟市'],['長岡赤十字病院','長岡市'],['新潟県立中央病院','上越市']]);return opt(`看護・医療の仕事に就く: ${h[0]}`,mk('p',true,false,{name:h[0],place:h[1]}),['health','family'],`実在の病院 / 初年度 年収 約${yen(estWage(L,L.edu,'p'))}`,1.6);})()]:[]),
-    ...(L.field==='edu'?[opt('教員になる: 新潟県の公立学校',mk('p',true,true,{name:'新潟県の公立学校(教員)',place:home.city}),['family','local'],`実在の機関 / 初年度 年収 約${yen(estWage(L,L.edu,'p'))}`,1.6)]:[]),
+    opt(`県外の中小企業: ${cOutS.name}`,mk('s',false,false,cOutS),['free','love'],coNote({...cOutS,generic:true},L,L.edu,'s'),s.inPref?0.3:0.8),
+    ...(L.field==='med'&&!/保健学科/.test(L.faculty||'')?[(()=>{const h=pick([['新潟大学医歯学総合病院','新潟市'],['新潟市民病院','新潟市'],['長岡赤十字病院','長岡市'],['新潟県立中央病院','上越市']]);return opt(`医師(研修医)として働く: ${h[0]}`,mk('doc',true,false,{name:h[0],place:h[1],work:'病院・医師'}),['health','work'],`実在の病院 / 初年度 年収 約${yen(estWage(L,L.edu,'doc'))}`,2);})()]:[]),
+    ...(L.field==='nurse'?[(()=>{const h=pick([['新潟市民病院','新潟市'],['長岡赤十字病院','長岡市'],['新潟県立中央病院','上越市']]);return opt(`看護・医療の仕事に就く: ${h[0]}`,mk('p',true,false,{name:h[0],place:h[1],work:/保健学科/.test(L.faculty||'')?'病院・看護師・医療技術職':'病院・看護師'}),['health','family'],`実在の病院 / 初年度 年収 約${yen(estWage(L,L.edu,'p'))}`,1.6);})()]:[]),
+    ...(L.field==='pharm'?[opt(`薬剤師として働く: ${home.city}の薬局`,mk('p',true,true,{name:`${home.city}の薬局`,place:home.city,work:'薬局・薬剤師',generic:true}),['health','money'],`薬局・薬剤師 / 初年度 年収 約${yen(estWage(L,L.edu,'p'))}`,1.8)]:[]),
+    ...(L.field==='dent'&&!/口腔生命福祉/.test(L.faculty||'')?[opt(`歯科医師として働く: ${home.city}の歯科医院`,mk('doc',true,true,{name:`${home.city}の歯科医院`,place:home.city,work:'歯科医院・歯科医師',generic:true}),['health','work'],`歯科医院・歯科医師 / 初年度 年収 約${yen(estWage(L,L.edu,'doc'))}`,1.8)]:[]),
+    ...(L.field==='edu'?[opt('教員になる: 新潟県の公立学校',mk('p',true,true,{name:'新潟県の公立学校(教員)',place:home.city,work:'公立学校・教員'}),['family','local'],`実在の機関 / 初年度 年収 約${yen(estWage(L,L.edu,'p'))}`,1.6)]:[]),
     ...(offerOK(L)?[offerOpt(L,'grad')]:proOK(L)?[proOpt(L,'grad')]:[]),
     ...(cX?[opt(`海外で就職: ${cX.name}(${cX.place})`,mk('x',false,false,cX),['free','work','learn'],coNote(cX,L,L.edu,'x')+' / 生活費も高い',s.abroad?2.2:0.25)]:[])
   ]});
@@ -1934,6 +1973,7 @@ function transferScene(L){
   return scene({title:`${L.age}歳 仕事の転機`,body:'会社から異動の話がありました。ほかの会社からも声がかかっています。別の土地へ移る場合は、候補の中から選べます。',stats:['migr'],opts:[
     opt('別の土地へ移る(候補から選ぶ)',()=>({next:[moveScene(L)]}),['work','free'],'転勤・転職',1),
     opt('転職する(候補から選ぶ)',()=>({next:[jobChangeScene(L)]}),['free','love'],'仕事の内容・年収・場所を見て選ぶ'),
+    opt('独立・フリーランス・起業を考える',()=>({next:[selfScene(L,true)]}),['free','love'],'自分の力で働く道'),
     opt('いまの場所に残る',L=>{fx(L,{j:1,r:2});turn(L,'いまの職場に残った');return {text:'いまの職場に残ることにした。'};},['family','local'],'',1.3)
   ]});
 }
