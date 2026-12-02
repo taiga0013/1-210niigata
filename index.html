@@ -610,6 +610,7 @@ const STAT={
   aCoach:['assume','引退した選手は、アカデミー(育成)のコーチ・トップチームのコーチ・スカウトになれます。経験を積み、指導者ライセンスを取ると、ユース監督やトップチームの監督の話が来ることがあります。サッカーはトップチームの監督に日本サッカー協会の最上位のライセンスが必要です。年俸(クラブの選手の平均年俸の0.12〜1.5倍。育成コーチとスカウトは1,500万円、ユース監督は2,500万円、コーチは1億5,000万円が上限。データのないチームは450万〜2,000万円が目安)、声がかかる確率、解任の確率は仮定です。'],
   aLife:['assume','お金と暮らしの見直しの数字はゲーム上の目安です。預け先の平均利回り(預金1.25%、債券2%、半々のファンド3.5%、株式インデックス5%、不動産ファンド3.5%、自分で売買3%)と値動きの大きさ、冠婚葬祭費(年15万・7.5万・1万円)、保険料(年20万円で病院代の自己負担が3割に、70歳前に亡くなると保険金約2,000万円)、食生活(費用と病気のなりやすさ0.85〜1.15倍)、旅行や講座などの費用と効果はすべて仮定です。'],
   aLife2:['assume','飛行学校のあとの航空会社(日本航空・全日本空輸・トキエア)、職業訓練のあとの勤め先、海外の会社は実在の名前ですが、採用や年収は仮定です。起業がうまくいく確率(4割)、やってみたかった仕事になれる見込み(5〜20%)とその年収、車を売った値段(143万円)も仮定です。'],
+  aWork:['assume','仕事の内容は、企業の主な事業(業種)と、業種ごとの代表的な職種から抽選しています。年収は賃金統計と企業規模・役職の仮定からの試算で、その企業の実際の給与ではありません。転職すると経験の評価と役職が少し下がります。'],
   aAch:['assume','実績の中身はゲーム上の決まりです。'],
   aSport:['assume','県外の推薦先は、スポーツ推薦や特待で県外からも選手を受け入れている実在の私立の強豪校(大阪桐蔭、青森山田など)です。推薦の条件・合格しやすさ(県外は85%)は仮定です。スポーツ推薦は、運動や部活を重点にした年数・運動部・好きなこと・健康から出す「競技の力」で声がかかる仮定です。推薦先の学校は候補からの抽選で、実際の推薦枠を示すものではありません。高校は合格しやすさ90%、大学は50〜90%としています。'],
   snowex:['real','令和2年度の大雪では県内で死者21人、死傷者364人。屋根の雪下ろし中の事故が多くを占めました。']
@@ -1778,17 +1779,18 @@ function moveScene(L){
     const career=c.kind==='transfer'?L.career+2:Math.max(0,L.career-2);
     const w=moveWage(L,c.size,career);
     const tag=c.kind==='transfer'?'いまの会社のまま転勤':'転職';
+    const work=c.work||(c.work=pickWork(c.name));
     return opt(`${c.place}: ${c.name}`,L=>{
-      L.career=career;fx(L,{r:-4,k:2});
-      const rk=(L.job&&L.job.rank)||0;L.job=makeJob(c.size,c.inPref,{name:c.name});L.job.rank=c.kind==='transfer'?rk:Math.max(0,rk-1);
+      L.career=career;L.unemp=false;fx(L,{r:-4,k:2});
+      const rk=(L.job&&L.job.rank)||0;L.job=makeJob(c.size,c.inPref,{name:c.name,place:c.place,work:c.kind==='transfer'&&L.job&&L.job.work?L.job.work:work});L.job.rank=c.kind==='transfer'?rk:Math.max(0,rk-1);
       let to;
       if(c.inPref){const mi=cityMuni(c.place);to={inPref:true,muni:mi,label:MUNI[mi].city};}
       else if(c.abroad)to={inPref:false,abroad:true,muni:null,label:c.country};
       else to={inPref:false,muni:null,label:c.place};
       setLoc(L,to);mark(L,0,c.kind==='transfer'?'転勤':'転職');
       turn(L,`${c.place}の${c.name}へ(${tag})`);
-      return {text:`${c.place}の${c.name}に移った(${tag})。年収は約${yen(w)}の見込み(額面)。`,hot:true};
-    },c.abroad?['free','learn','work']:c.inPref?['family','local']:['work','free','money'],`${tag} / 年収 約${yen(w)}`,c.kind==='transfer'?1.5:1);
+      return {text:`${c.place}の${c.name}に移った(${tag})。仕事は${L.job.work}、年収は約${yen(w)}の見込み(額面)。`,hot:true};
+    },c.abroad?['free','learn','work']:c.inPref?['family','local']:['work','free','money'],`${tag} / ${c.kind==='transfer'&&L.job&&L.job.work?L.job.work:work} / 年収 約${yen(w)}`,c.kind==='transfer'?1.5:1);
   });
   opts.push(opt('やっぱり移らない',()=>({next:[transferScene(L)]}),[],'',0.05));
   return scene({title:`${L.age}歳 移る先を選ぶ`,body:`いま(${L.loc.label}・年収 約${yen(Math.round(L.income/10)*10)})から移る先の候補です。企業も地名も実在のものですが、年収は賃金統計と仮定からの試算で、その企業の実際の給与ではありません。`,stats:['aCompany','wage','migr'],opts});
@@ -1807,7 +1809,72 @@ function pickCompany(L,size,inPref,o){
   }
   const c=pick(size==='l'?(o.hs?CO.outL18:CO.outL):CO.outS);return {name:c[0],place:c[1],generic:size==='s'};
 }
-function makeJob(size,inPref,co){return {size,inPref,company:co.name,label:`${co.name} 勤務`};}
+/* ---------- 仕事の内容(業種と職種) ----------
+   企業ごとの業種は、その企業の主な事業。職種は業種ごとの代表的な仕事から抽選(ゲーム上の仮定) */
+const IND_ROLES={
+  '食品メーカー':['製造ライン','品質管理','商品開発','営業'],'米菓メーカー':['製造ライン','品質管理','商品開発','営業'],'酒蔵':['酒造り(蔵人)','販売・営業','瓶詰め・出荷'],
+  '銀行':['窓口・営業','融資','事務'],'保険会社':['営業','損害調査','事務'],'金融グループ':['営業','企画','事務'],
+  '小売':['店舗運営','仕入れ','物流'],'建設会社':['施工管理','設計','現場作業'],'電力会社':['設備の保守','営業','事務'],
+  '製造業(機械・部品)':['生産技術','品質管理','設計','製造ライン'],'製造業(電機)':['設計・開発','生産技術','営業'],'自動車メーカー':['生産ライン','設計・開発','品質管理'],'製紙会社':['製造','設備の保守','営業'],
+  'アウトドア用品メーカー':['商品企画','販売','製造'],'刃物メーカー':['職人(研ぎ・仕上げ)','営業'],'ワイナリー':['ぶどう栽培・醸造','販売'],
+  'バス会社':['バスの運転士','運行管理','事務'],'運送会社':['トラックの運転手','配送管理','倉庫'],'鉄道会社':['駅員・乗務員','保線','事務'],
+  'IT企業':['システム開発','インフラ運用','営業'],'通信会社':['法人営業','ネットワーク運用','企画'],'ゲーム会社':['ゲーム開発','企画'],
+  '商社':['営業','貿易事務','企画'],'専門商社':['営業','貿易事務'],'卸売':['営業','配送'],'広告・デザイン':['デザイナー','営業','制作進行'],
+  '新聞社':['記者','広告営業'],'資源会社':['技術職','管理部門'],'航空会社':['客室乗務員・地上職','整備'],
+  '役所':['一般行政'],'飲食店':['調理','接客'],'美容室':['美容師'],'介護施設':['介護職'],'保育園':['保育士'],'地元企業':['事務','営業','製造'],
+  'その他':['事務','営業']
+};
+const CO_IND={'第四北越銀行':'銀行','大光銀行':'銀行','三菱UFJ銀行':'銀行','七十七銀行':'銀行','ふくおかフィナンシャルグループ':'金融グループ','東京海上日動火災保険':'保険会社',
+  '亀田製菓':'米菓メーカー','岩塚製菓':'米菓メーカー','越後製菓':'米菓メーカー','三幸製菓':'米菓メーカー','栗山米菓':'米菓メーカー','ブルボン':'食品メーカー','一正蒲鉾':'食品メーカー','雪国まいたけ':'食品メーカー',
+  'コメリ':'小売','アクシアル リテイリング':'小売','イオンリテール':'小売','ニトリホールディングス':'小売','福田組':'建設会社','本間組':'建設会社','植木組':'建設会社',
+  '東北電力 新潟支店':'電力会社','東北電力':'電力会社','中部電力':'電力会社','九州電力':'電力会社','北海道電力':'電力会社',
+  '北越コーポレーション':'製紙会社','日本精機':'製造業(機械・部品)','コロナ':'製造業(機械・部品)','ダイニチ工業':'製造業(機械・部品)','ツインバード':'製造業(電機)','スノーピーク':'アウトドア用品メーカー','藤次郎':'刃物メーカー','岩の原葡萄園':'ワイナリー','上越タイムス社':'新聞社',
+  '新潟交通':'バス会社','新潟運輸':'運送会社','ヤマト運輸':'運送会社','JR東日本':'鉄道会社',
+  'トヨタ自動車':'自動車メーカー','日産自動車':'自動車メーカー','スズキ':'自動車メーカー','マツダ':'自動車メーカー','SUBARU':'自動車メーカー','デンソー':'製造業(機械・部品)','ヤマハ':'製造業(電機)',
+  '日立製作所':'製造業(電機)','ソニーグループ':'製造業(電機)','パナソニック':'製造業(電機)','パナソニック ホールディングス':'製造業(電機)','キーエンス':'製造業(電機)','京セラ':'製造業(電機)','富士通':'IT企業',
+  'NTTデータ':'IT企業','楽天グループ':'IT企業','ソフトバンク':'通信会社','KDDI':'通信会社','任天堂':'ゲーム会社','三井物産':'商社','伊藤忠商事':'商社',
+  'Google':'IT企業','Amazon':'IT企業','Microsoft':'IT企業','Shopify':'IT企業','Atlassian':'IT企業','SAP':'IT企業','Grab':'IT企業','HSBC':'銀行','カナダロイヤル銀行(RBC)':'銀行','DBS銀行':'銀行',
+  'Unilever':'食品メーカー','BHP':'資源会社','Fonterra':'食品メーカー','Air New Zealand':'航空会社','Siemens':'製造業(電機)','TSMC':'製造業(電機)','ASUS':'製造業(電機)','新潟県庁':'役所'};
+function indOf(name){
+  const base=String(name).replace(/\(.*\)$/,'').trim();
+  if(CO_IND[name])return CO_IND[name];if(CO_IND[base])return CO_IND[base];
+  if(/酒造|醸造/.test(name))return '酒蔵';if(/役所|役場/.test(name))return '役所';
+  const m=/中小企業\((.+)\)/.exec(name);if(m)return ({'ソフトウェア開発':'IT企業','広告・デザイン':'広告・デザイン','機械部品':'製造業(機械・部品)','食品の卸':'卸売','専門商社':'専門商社'})[m[1]]||'その他';
+  for(const k of ['飲食店','美容室','介護施設','保育園','地元企業'])if(name.includes(k))return k;
+  return 'その他';
+}
+function pickWork(name){const ind=indOf(name);const r=IND_ROLES[ind]||IND_ROLES['その他'];const role=/\(工場\)|生産拠点/.test(name)?r.find(x=>/製造|生産/.test(x))||r[0]:pick(r);return `${ind}・${role}`;}
+const jobPlace=(L)=>L.job&&L.job.place?L.job.place:L.loc.label;
+// 転職の候補(いま住んでいるところで通える会社)
+function jobCandidates(L,n){
+  const out=[];const seen=new Set([L.job&&L.job.company]);
+  for(let i=0;i<20&&out.length<n;i++){
+    let size,co;
+    if(L.loc.abroad){size='x';co=pickCompany(L,'x',false);}
+    else if(L.loc.inPref){size=R()<.3?'l':'s';co=pickCompany(L,size,true,{city:muniOf(L).city,home:size==='s'});}
+    else{size=R()<.35?'l':'s';co=pickCompany(L,size,false);}
+    if(seen.has(co.name))continue;seen.add(co.name);
+    out.push({size,co,work:pickWork(co.name)});
+  }
+  return out;
+}
+function estJob(L,size,rank,career){const j=L.job,c=L.career;L.job={size,rank};L.career=career;const w=wageBase(L);L.job=j;L.career=c;return Math.round(w/10)*10;}
+function jobChangeScene(L){
+  L.stats.add('aCompany');L.stats.add('aWork');
+  const rk=Math.max(0,((L.job&&L.job.rank)||0)-1);const career=Math.max(0,L.career-2);
+  const cands=jobCandidates(L,ri(3,4));
+  const now=Math.round(L.income/10)*10;
+  const here=L.loc.inPref?muniOf(L).city:L.loc.label;
+  const opts=cands.map(c=>{const w=estJob(L,c.size,rk,career);const place=c.co.place||here;const moving=!L.loc.abroad&&place!==here&&!(/東京/.test(place)&&/東京/.test(here));const at=c.co.name.startsWith(place)?'':place+'の';
+    return opt(`${c.co.name}(${place})`,L=>{L.career=career;L.unemp=false;if(moving){const mi=cityMuni(place);if(mi!=null)setLoc(L,{inPref:true,muni:mi,label:MUNI[mi].city});else setLoc(L,{inPref:false,muni:null,label:place});}L.job={...makeJob(c.size,L.loc.inPref,{...c.co,work:c.work}),rank:rk};fx(L,{j:3,k:2});turn(L,`${c.co.name}に転職(${c.work})`);mark(L,1,'転職');
+      return {text:`${at}${c.co.name}に転職した${moving?'(引っ越し)':''}。仕事は${c.work}、年収は約${yen(w)}の見込み(額面)。`,hot:true};},
+      c.size==='l'?['work','money']:['free','local','love'],`${c.work} / 年収 約${yen(w)}${w>now?' ↑':w<now?' ↓':''}${moving?' / 引っ越しあり':''}`);});
+  opts.push(opt('やっぱり転職しない',()=>({next:[transferScene(L)]}),[],'',0.05));
+  return scene({title:`${L.age}歳 転職先を選ぶ`,body:`いまは${L.job.company}(${L.job.work||'仕事'}・${jobPlace(L)})で、年収は約${yen(now)}です。転職先の候補です。転職すると、それまでの経験の評価が少し下がります。`,stats:['aCompany','aWork','wage'],opts});
+}
+function jobLine(L){return `${L.job.company}(${L.job.work}・${jobPlace(L)})、年収は約${yen(Math.round(wageBase(L)/10)*10)}の見込み`;}
+
+function makeJob(size,inPref,co){const work=co.work||pickWork(co.name);return {size,inPref,company:co.name,work,place:co.place||null,label:`${co.name}(${work.split('・').pop()})`};}
 function coNote(co,L,edu,size){return `${co.generic?'業種の例 / ':size==='p'?'実在の機関 / ':co.near?`実在の企業(${co.place}) / `:'実在の企業 / '}初年度 年収 約${yen(estWage(L,edu,size))}`;}
 function pre18(L,inPref){const size=R()<(inPref?0.3:0.4)?'l':'s';return {size,co:pickCompany(L,size,inPref,{hs:true,city:MUNI[L.birth].city,home:inPref&&size==='s'})};}
 function job18Opt(L,inPref,label,v,w){const pr=pre18(L,inPref);return opt(`${label}: ${pr.co.name}`,L=>startJob18(L,inPref,pr),v,coNote(pr.co,L,'hs',pr.size),w);}
@@ -1866,7 +1933,7 @@ function marry(L){L.partner=null;L.married=true;L.marriedAt=L.age;L.spouseAge=L.
 function transferScene(L){
   return scene({title:`${L.age}歳 仕事の転機`,body:'会社から異動の話がありました。ほかの会社からも声がかかっています。別の土地へ移る場合は、候補の中から選べます。',stats:['migr'],opts:[
     opt('別の土地へ移る(候補から選ぶ)',()=>({next:[moveScene(L)]}),['work','free'],'転勤・転職',1),
-    opt('転職する',L=>{const co=newCompany(L);L.career=Math.max(0,L.career-2);fx(L,{j:3,k:2});turn(L,`${co.name}に転職`);mark(L,1,'転職');return {text:`${co.name}に転職した。`};},['free','love']),
+    opt('転職する(候補から選ぶ)',()=>({next:[jobChangeScene(L)]}),['free','love'],'仕事の内容・年収・場所を見て選ぶ'),
     opt('いまの場所に残る',L=>{fx(L,{j:1,r:2});turn(L,'いまの職場に残った');return {text:'いまの職場に残ることにした。'};},['family','local'],'',1.3)
   ]});
 }
@@ -1976,7 +2043,7 @@ function stepYear(){
   const working=L.job&&!L.retired;
   if(a===L.sched.love&&!L.married)Q.push(loveScene(L));
   if(a===L.sched.transfer&&working&&!L.unemp&&!L.job.athlete&&!L.job.coach&&!L.job.self)Q.push(transferScene(L));
-  if(working&&L.unemp&&a>L.unempAt){L.unemp=false;const co=newCompany(L);addLog(L,`${co.name}で新しく働きはじめた。`,'work');turn(L,`${co.name}で再就職`);}
+  if(working&&L.unemp&&a>L.unempAt){L.unemp=false;const co=newCompany(L);addLog(L,`新しい仕事が見つかった。${jobLine(L)}。`,'work',true);turn(L,`${co.name}で再就職`);}
   if(a>=L.sched.house&&a<=38&&!L.ownHouse&&!L.houseAsked&&working){L.houseAsked=true;Q.push(houseScene(L));}
   if(a>=L.sched.care&&a<=62&&!L.careAsked){const p=L.parents.find(p=>p.alive&&p.age>=75);if(p){L.careAsked=true;Q.push(careScene(L,p));}}
   if(working&&!L.retired&&!L.job.athlete&&!L.job.coach&&!L.job.self&&a===teinenOf(L))Q.push(retireScene(L));
