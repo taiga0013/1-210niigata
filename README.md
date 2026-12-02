@@ -2,7 +2,9 @@
 
 新潟県で2027年に生まれるひとりの一生を、統計の頻度にそって0歳から最期まで進めるライフシミュレーターです。『80億分の1』へのオマージュとして作りました。
 
-- `index.html` — ゲーム本体(1ファイル)。公開版: https://claude.ai/artifact/DMCzJJ5BMKdgXzZQA5qxNy
+**遊ぶ: https://taiga0013.github.io/1-210niigata/**
+
+- `index.html` — ゲーム本体(1ファイル)。GitHub Pagesでそのまま公開しています。
 - `sim.js` — 検証用。ノードで数千人分を自動実行し、平均寿命・災害の頻度・分岐を確認します。
 
 ```bash
